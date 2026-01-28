@@ -1,0 +1,2 @@
+# Remove CORS headers from .htaccess to avoid duplication
+# CORS is now handled in individual PHP files

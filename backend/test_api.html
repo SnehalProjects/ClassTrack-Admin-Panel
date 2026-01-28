@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Smart Attendance - Department API Test</h1>
+    
+    <div class="test-section">
+        <h3>Test 1: Get All Departments</h3>
+        <button onclick="testGetDepartments()">GET /api/departments.php</button>
+        <pre id="result1">Click button to test...</pre>
+    </div>
+
+    <div class="test-section">
+        <h3>Test 2: Create Department</h3>
+        <input type="text" id="deptName" placeholder="Department Name" value="Test Department">
+        <button onclick="testCreateDepartment()">POST /api/departments.php</button>
+        <pre id="result2">Click button to test...</pre>
+    </div>
+
+    <div class="test-section">
+        <h3>Test 3: Get Single Department</h3>
+        <input type="number" id="deptId" placeholder="Department ID" value="1">
+        <button onclick="testGetDepartment()">GET /api/departments.php?id=1</button>
+        <pre id="result3">Click button to test...</pre>
+    </div>
+
+    <div class="test-section">
+        <h3>Test 4: Update Department</h3>
+        <input type="number" id="updateId" placeholder="Department ID" value="1">
+        <input type="text" id="updateName" placeholder="New Name" value="Updated Department">
+        <button onclick="testUpdateDepartment()">PUT /api/departments.php</button>
+        <pre id="result4">Click button to test...</pre>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost/Admin_Panel_Backend/api';
+
+        async function makeRequest(url, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(url, options);
+                const result = await response.json();
+                
+                return {
+                    success: response.ok,
+                    status: response.status,
+                    data: result
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    status: 0,
+                    data: { error: error.message }
+                };
+            }
+        }
+
+        async function testGetDepartments() {
+            const result = await makeRequest(`${API_BASE}/departments.php`);
+            const resultElement = document.getElementById('result1');
+            
+            resultElement.textContent = JSON.stringify(result, null, 2);
+            resultElement.parentElement.className = result.success ? 'test-section success' : 'test-section error';
+        }
+
+        async function testCreateDepartment() {
+            const name = document.getElementById('deptName').value;
+            const result = await makeRequest(`${API_BASE}/departments.php`, 'POST', { d_name: name });
+            const resultElement = document.getElementById('result2');
+            
+            resultElement.textContent = JSON.stringify(result, null, 2);
+            resultElement.parentElement.className = result.success ? 'test-section success' : 'test-section error';
+        }
+
+        async function testGetDepartment() {
+            const id = document.getElementById('deptId').value;
+            const result = await makeRequest(`${API_BASE}/departments.php?id=${id}`);
+            const resultElement = document.getElementById('result3');
+            
+            resultElement.textContent = JSON.stringify(result, null, 2);
+            resultElement.parentElement.className = result.success ? 'test-section success' : 'test-section error';
+        }
+
+        async function testUpdateDepartment() {
+            const id = document.getElementById('updateId').value;
+            const name = document.getElementById('updateName').value;
+            const result = await makeRequest(`${API_BASE}/departments.php`, 'PUT', { did: parseInt(id), d_name: name });
+            const resultElement = document.getElementById('result4');
+            
+            resultElement.textContent = JSON.stringify(result, null, 2);
+            resultElement.parentElement.className = result.success ? 'test-section success' : 'test-section error';
+        }
+    </script>
+</body>
+</html>
